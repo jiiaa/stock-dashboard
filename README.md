@@ -1,1 +1,3 @@
-# stock-dashboard
+# Stock Dashboard
+
+Next.js based project.
