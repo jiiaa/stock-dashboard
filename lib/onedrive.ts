@@ -1,0 +1,47 @@
+import { unstable_cache } from "next/cache";
+import { graphGet } from "./graph";
+import type { HoldingRow } from "./types";
+
+interface TableRowsResponse {
+  value: { values: unknown[][] }[];
+}
+
+interface HeaderRangeResponse {
+  values: string[][];
+}
+
+async function fetchHoldings(): Promise<HoldingRow[]> {
+  const fileId = process.env.ONEDRIVE_FILE_ID!;
+  const tableName = process.env.ONEDRIVE_TABLE_NAME!;
+  const base = `/me/drive/items/${fileId}/workbook/tables/${tableName}`;
+
+  const [rowsData, headerData] = await Promise.all([
+    graphGet<TableRowsResponse>(`${base}/rows`),
+    graphGet<HeaderRangeResponse>(`${base}/headerRowRange`),
+  ]);
+
+  const headers = headerData.values[0].map((h) => h.toLowerCase().trim());
+  const symbolIdx = headers.indexOf("symbol");
+  const priceIdx = headers.indexOf("averageprice");
+  const amountIdx = headers.indexOf("amount");
+
+  if (symbolIdx === -1) {
+    throw new Error('Excel table must have a "Symbol" column');
+  }
+
+  return rowsData.value
+    .map((row) => {
+      const cells = row.values[0];
+      return {
+        symbol: String(cells[symbolIdx] ?? "").trim(),
+        averagePrice: priceIdx >= 0 ? Number(cells[priceIdx]) || 0 : 0,
+        amount: amountIdx >= 0 ? Number(cells[amountIdx]) || null : null,
+      } satisfies HoldingRow;
+    })
+    .filter((r) => r.symbol !== "");
+}
+
+export const getHoldings = unstable_cache(fetchHoldings, ["holdings"], {
+  revalidate: 3600,
+  tags: ["holdings"],
+});
