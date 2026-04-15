@@ -24,7 +24,6 @@ interface YFQuote {
 }
 
 async function fetchQuotes(symbols: string[]): Promise<StockQuote[]> {
-  console.log("symbols:", symbols);
   const results = await Promise.allSettled(
     symbols.map((symbol) => yahooFinance.quote(symbol) as unknown as Promise<YFQuote>)
   );
@@ -36,7 +35,6 @@ async function fetchQuotes(symbols: string[]): Promise<StockQuote[]> {
       continue;
     }
     const q = result.value;
-    console.log('q.symbol:', q.symbol);
     quotes.push({
       symbol: q.symbol,
       name: q.shortName ?? q.longName ?? q.symbol,
