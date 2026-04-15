@@ -1,47 +1,40 @@
 import { unstable_cache } from "next/cache";
-import { graphGet } from "./graph";
+import * as XLSX from "@e965/xlsx";
+import { graphDownloadFile } from "./graph";
 import type { HoldingRow } from "./types";
 
-interface TableRowsResponse {
-  value: { values: unknown[][] }[];
-}
-
-interface HeaderRangeResponse {
-  values: string[][];
-}
-
 async function fetchHoldings(): Promise<HoldingRow[]> {
-  const fileId = process.env.ONEDRIVE_FILE_ID!;
-  const tableName = process.env.ONEDRIVE_TABLE_NAME!;
-  const base = `/me/drive/items/${fileId}/workbook/tables/${tableName}`;
+  const filePath = process.env.ONEDRIVE_FILE_PATH!;
 
-  const [rowsData, headerData] = await Promise.all([
-    graphGet<TableRowsResponse>(`${base}/rows`),
-    graphGet<HeaderRangeResponse>(`${base}/headerRowRange`),
-  ]);
+  const buffer = await graphDownloadFile(filePath);
+  const workbook = XLSX.read(Buffer.from(buffer), { type: "buffer" });
 
-  const headers = headerData.values[0].map((h) => h.toLowerCase().trim());
-  const symbolIdx = headers.indexOf("symbol");
-  const priceIdx = headers.indexOf("averageprice");
-  const amountIdx = headers.indexOf("amount");
+  // Use the first sheet
+  const sheetName = workbook.SheetNames[0];
+  const sheet = workbook.Sheets[sheetName];
 
-  if (symbolIdx === -1) {
-    throw new Error('Excel table must have a "Symbol" column');
-  }
+  // Convert to array of objects using the first row as headers
+  const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, {
+    defval: null,
+  });
 
-  return rowsData.value
-    .map((row) => {
-      const cells = row.values[0];
+  return rows
+    .map((row: Record<string, unknown>) => {
+      const keys = Object.keys(row);
+      const symbolKey = keys.find((k) => k.toLowerCase() === "symbol");
+      const priceKey = keys.find((k) => k.toLowerCase() === "average");
+      const amountKey = keys.find((k) => k.toLowerCase() === "amount");
+
       return {
-        symbol: String(cells[symbolIdx] ?? "").trim(),
-        averagePrice: priceIdx >= 0 ? Number(cells[priceIdx]) || 0 : 0,
-        amount: amountIdx >= 0 ? Number(cells[amountIdx]) || null : null,
+        symbol: symbolKey ? String(row[symbolKey] ?? "").trim() : "",
+        averagePrice: priceKey ? Number(row[priceKey]) : 0,
+        amount: amountKey ? Number(row[amountKey]) || null : null,
       } satisfies HoldingRow;
     })
-    .filter((r) => r.symbol !== "");
+    .filter((r: HoldingRow) => r.symbol !== "");
 }
 
 export const getHoldings = unstable_cache(fetchHoldings, ["holdings"], {
-  revalidate: 3600,
+  revalidate: 5,
   tags: ["holdings"],
 });

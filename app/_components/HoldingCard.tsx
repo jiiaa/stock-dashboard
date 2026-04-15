@@ -1,5 +1,12 @@
 import type { HoldingRow } from "@/lib/types";
 
+const priceFormat = new Intl.NumberFormat("fi-FI", {
+  style: "currency",
+  currency: "EUR",
+  minimumFractionDigits: 3,
+  maximumFractionDigits: 3,
+});
+
 export default function HoldingCard({ holding }: { holding: HoldingRow }) {
   return (
     <div className="rounded-2xl bg-zinc-900 border border-zinc-700 p-4 flex flex-col gap-3">
@@ -9,7 +16,9 @@ export default function HoldingCard({ holding }: { holding: HoldingRow }) {
 
       <div className="flex justify-between text-xs">
         <span className="text-zinc-500">Avg price</span>
-        <span className="text-zinc-200 font-medium">{holding.averagePrice}</span>
+        <span className="text-zinc-200 font-medium">
+          {priceFormat.format(holding.averagePrice)}
+        </span>
       </div>
 
       {holding.amount !== null && (

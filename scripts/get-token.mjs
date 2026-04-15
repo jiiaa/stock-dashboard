@@ -3,7 +3,7 @@
  *
  * Prerequisites:
  *   - Azure app registration with redirect URI: http://localhost:3001/callback
- *   - Delegated permissions: Files.Read, offline_access
+ *   - Delegated permissions: Files.ReadWrite, offline_access, User.Read
  *
  * Usage:
  *   AZ_CLIENT_ID=<id> AZ_CLIENT_SECRET=<secret> node scripts/get-token.mjs
@@ -20,7 +20,7 @@ import { exec } from "child_process";
 const CLIENT_ID = process.env.AZ_CLIENT_ID;
 const CLIENT_SECRET = process.env.AZ_CLIENT_SECRET;
 const REDIRECT = "http://localhost:3001/callback";
-const SCOPE = "Files.Read offline_access";
+const SCOPE = "Files.ReadWrite offline_access";
 const TOKEN_URL =
   "https://login.microsoftonline.com/consumers/oauth2/v2.0/token";
 const AUTH_URL =
@@ -38,7 +38,7 @@ const authUrl =
   `&response_type=code` +
   `&redirect_uri=${encodeURIComponent(REDIRECT)}` +
   `&scope=${encodeURIComponent(SCOPE)}` +
-  `&prompt=consent`;
+  `&prompt=select_account`;
 
 console.log("\nOpening browser for Microsoft login...");
 console.log("If it does not open automatically, visit:\n", authUrl, "\n");
