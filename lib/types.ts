@@ -1,3 +1,9 @@
+export interface HoldingRow {
+  symbol: string;
+  averagePrice: number;
+  amount: number | null;
+}
+
 export interface StockQuote {
   symbol: string;
   name: string;

@@ -27,7 +27,6 @@ async function fetchQuotes(symbols: string[]): Promise<StockQuote[]> {
   const results = await Promise.allSettled(
     symbols.map((symbol) => yahooFinance.quote(symbol) as unknown as Promise<YFQuote>)
   );
-  console.log("Fetched quotes:", results);
   const quotes: StockQuote[] = [];
   for (let i = 0; i < results.length; i++) {
     const result = results[i];
