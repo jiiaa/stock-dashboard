@@ -1,4 +1,4 @@
-import { unstable_cache } from "next/cache";
+import { cacheTag, cacheLife } from "next/cache";
 import YahooFinance from "yahoo-finance2";
 import type { StockQuote } from "./types";
 
@@ -23,7 +23,10 @@ interface YFQuote {
   marketState?: string | null;
 }
 
-async function fetchQuotes(symbols: string[]): Promise<StockQuote[]> {
+export async function getQuotes(symbols: string[]): Promise<StockQuote[]> {
+  "use cache";
+  cacheTag("quotes");
+  cacheLife({ revalidate: 300 });
   const results = await Promise.allSettled(
     symbols.map((symbol) => yahooFinance.quote(symbol) as unknown as Promise<YFQuote>)
   );
@@ -52,8 +55,3 @@ async function fetchQuotes(symbols: string[]): Promise<StockQuote[]> {
   }
   return quotes;
 }
-
-export const getQuotes = unstable_cache(fetchQuotes, ["quotes"], {
-  revalidate: 300, // 5 minutes
-  tags: ["quotes"],
-});
