@@ -6,6 +6,5 @@ export const SYMBOLS: string[] = [
   "MEKKO.HE",
   "NESTE.HE",
   "QTCOM.HE",
-  "VAIAS.HE",
   "VALMT.HE",
 ];
