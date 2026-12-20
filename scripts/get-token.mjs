@@ -17,6 +17,8 @@
 import http from "http";
 import { exec } from "child_process";
 
+process.loadEnvFile('./.env');
+
 const CLIENT_ID = process.env.AZ_CLIENT_ID;
 const CLIENT_SECRET = process.env.AZ_CLIENT_SECRET;
 const REDIRECT = "http://localhost:3001/callback";

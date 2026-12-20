@@ -22,7 +22,7 @@ async function fetchHoldings(): Promise<HoldingRow[]> {
 
   const headers = headerData.values[0].map((h) => h.toLowerCase().trim());
   const symbolIdx = headers.indexOf("symbol");
-  const priceIdx = headers.indexOf("averageprice");
+  const priceIdx = headers.indexOf("average");
   const amountIdx = headers.indexOf("amount");
 
   if (symbolIdx === -1) {
