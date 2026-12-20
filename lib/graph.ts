@@ -11,7 +11,7 @@ async function getAccessToken(): Promise<string> {
       client_secret: process.env.AZ_CLIENT_SECRET!,
       refresh_token: process.env.ONEDRIVE_REFRESH_TOKEN!,
       grant_type: "refresh_token",
-      scope: "Files.Read offline_access",
+      scope: "Files.ReadWrite offline_access",
     }),
   });
 
@@ -34,4 +34,22 @@ export async function graphGet<T = unknown>(path: string): Promise<T> {
   }
 
   return res.json() as Promise<T>;
+}
+
+export async function graphDownloadFile(filePath: string): Promise<ArrayBuffer> {
+  const meta = await graphGet<Record<string, unknown>>(
+    `/me/drive/root:/${encodeURIComponent(filePath)}`
+  );
+
+  const downloadUrl = meta["@microsoft.graph.downloadUrl"] as string | undefined;
+  if (!downloadUrl) {
+    throw new Error(`No download URL for file: ${filePath}`);
+  }
+
+  const res = await fetch(downloadUrl);
+  if (!res.ok) {
+    throw new Error(`File download error (${res.status})`);
+  }
+
+  return res.arrayBuffer();
 }

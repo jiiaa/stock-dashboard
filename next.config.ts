@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["yahoo-finance2"],
+  serverExternalPackages: ["yahoo-finance2", "@e965/xlsx"],
 };
 
 export default nextConfig;

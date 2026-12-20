@@ -1,4 +1,4 @@
-import type { StockQuote } from "@/lib/types";
+import type { HoldingRow, StockQuote } from "@/lib/types";
 
 function formatPrice(price: number, currency: string): string {
   return new Intl.NumberFormat("fi-FI", {
@@ -26,7 +26,13 @@ function formatMarketTime(isoString: string): string {
   }).format(date);
 }
 
-export default function StockCard({ quote }: { quote: StockQuote }) {
+export default function StockCard({
+  quote,
+  holding,
+}: {
+  quote: StockQuote;
+  holding?: HoldingRow | null;
+}) {
   const isPositive = quote.change >= 0;
   const changeColor = isPositive ? "text-green-400" : "text-red-400";
 
@@ -92,6 +98,47 @@ export default function StockCard({ quote }: { quote: StockQuote }) {
         <span>{formatMarketTime(quote.marketTime)}</span>
         <span>{quote.marketState}</span>
       </div>
+
+      {/* Holdings section */}
+      {holding && (
+        <div className="border-t border-zinc-700 pt-3 flex flex-col gap-2">
+          <div className="flex justify-between text-xs">
+            <span className="text-zinc-500">Avg price</span>
+            <span className="text-zinc-200 font-medium">
+              {formatPrice(holding.averagePrice, quote.currency)}
+            </span>
+          </div>
+          {holding.amount !== null && (
+            <>
+              <div className="flex justify-between text-xs">
+                <span className="text-zinc-500">Amount</span>
+                <span className="text-zinc-200 font-medium">{holding.amount}</span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-zinc-500">Total value</span>
+                <span className="text-zinc-200 font-medium">
+                  {formatPrice(holding.amount * quote.price, quote.currency)}
+                </span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-zinc-500">P&amp;L</span>
+                <span
+                  className={`font-medium ${
+                    quote.price >= holding.averagePrice
+                      ? "text-green-400"
+                      : "text-red-400"
+                  }`}
+                >
+                  {formatPrice(
+                    (quote.price - holding.averagePrice) * holding.amount,
+                    quote.currency
+                  )}
+                </span>
+              </div>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

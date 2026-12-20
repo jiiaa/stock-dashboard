@@ -5,10 +5,11 @@ import DashboardGrid from "./_components/DashboardGrid";
 import RefreshButton from "./_components/RefreshButton";
 
 export default async function Home() {
-  const [holdings, quotes] = await Promise.all([
-    getHoldings(),
-    getQuotes(SYMBOLS),
-  ]);
+  const holdings = await getHoldings();
+  const symbols = holdings.map((h) => h.symbol);
+  const uniqueSymbols = Array.from (new Set([...SYMBOLS, ...symbols]));
+  const quotes = await getQuotes(uniqueSymbols);
+  quotes.sort((a, b) => a.symbol.localeCompare(b.symbol));
 
   return (
     <main className="flex-1 p-6 max-w-5xl mx-auto w-full">
