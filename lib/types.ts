@@ -2,6 +2,7 @@ export interface HoldingRow {
   symbol: string;
   averagePrice: number;
   amount: number | null;
+  business: string | null;
 }
 
 export interface StockQuote {
