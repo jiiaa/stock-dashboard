@@ -1,5 +1,11 @@
 # Stock Dashboard
 
+## Listed stocks
+
+User's portfolio data is fetched from Excel table in OneDrive.
+
+Other interesting stocks can be listed in `/lib/config.ts`.
+
 ## Running local environment
 
 ### Refresh token
