@@ -24,7 +24,7 @@ async function fetchHoldings(): Promise<HoldingRow[]> {
   const symbolIdx = headers.indexOf("symbol");
   const priceIdx = headers.indexOf("average");
   const amountIdx = headers.indexOf("amount");
-  const businessIdx = headers.indexOf("business");
+  const accountIdx = headers.indexOf("account");
 
   if (symbolIdx === -1) {
     throw new Error('Excel table must have a "Symbol" column');
@@ -32,13 +32,12 @@ async function fetchHoldings(): Promise<HoldingRow[]> {
 
   return rowsData.value
     .map((row) => {
-      console.log("### row: ", row);
       const cells = row.values[0];
       return {
         symbol: String(cells[symbolIdx] ?? "").trim(),
         averagePrice: priceIdx >= 0 ? Number(cells[priceIdx]) || 0 : 0,
         amount: amountIdx >= 0 ? Number(cells[amountIdx]) || null : null,
-        business: businessIdx >= 0 ? String(cells[businessIdx] ?? "").trim() : null,
+        account: accountIdx >= 0 ? String(cells[accountIdx] ?? "").trim() : null,
       } satisfies HoldingRow;
     })
     .filter((r) => r.symbol !== "");
