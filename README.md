@@ -6,11 +6,10 @@ A personal stock-tracking dashboard built with **Next.js**, **React**, and **Tai
 
 - **Live stock quotes** — current price, daily change (%), intraday high/low, 52-week high/low, market state, and last update time
 - **Holdings overlay** — when a OneDrive Excel file is configured, each card also shows your average purchase price, number of shares, total position value, and unrealised P&L
-- **Configurable stock list** — add or remove any Yahoo Finance ticker symbol in a single file
+- **Configurable stock list** — add or remove any Yahoo Finance ticker symbol in a single `/lib/config.ts`.
 - **Auto-refreshing data** — quotes are cached for 5 minutes; a refresh button lets you invalidate the cache on demand
-- **Dark UI** — clean dark theme built with Tailwind CSS
 
-## Getting started
+## Running local environment
 
 ### Prerequisites
 
@@ -19,28 +18,33 @@ A personal stock-tracking dashboard built with **Next.js**, **React**, and **Tai
 
 ### Installation
 
-```bash
-npm install
-```
+`npm install`
 
 ### Environment variables
 
-Create a `.env.local` file in the project root. If you only want to track publicly listed stocks (no personal holdings), the OneDrive variables are optional.
+Create a `.env.local` file in the project root.
 
 | Variable | Required | Description |
 |---|---|---|
 | `AZ_CLIENT_ID` | For holdings | Azure app registration client ID |
 | `AZ_CLIENT_SECRET` | For holdings | Azure app registration client secret |
+| `ONEDRIVE_FILE_ID` | For holdings | Azure OneDrive file ID (Excel file) |
+| `ONEDRIVE_TABLE_NAME` | For holdings | The name of the holdings table |
 | `ONEDRIVE_REFRESH_TOKEN` | For holdings | Microsoft OAuth 2.0 refresh token |
-| `ONEDRIVE_FILE_PATH` | For holdings | Path to the Excel file inside OneDrive, e.g. `stocks/holdings.xlsx` |
 
-### Running locally
+### Refresh token
 
-```bash
-npm run dev
-```
+First, login to your hotmail/outlook/live account. This defines what account the token is connected to.
+Second, login to Azure Portal and get 
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Run command `node scripts/get-token.mjs` in the root folder.
+
+Copy the token to `.env` file.
+
+### Start the application
+
+First, run the local development server `npm run dev`.
+Then, open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
 ## Changing the stock list
 
@@ -67,13 +71,14 @@ The dashboard can read your personal holdings from an Excel file (`.xlsx`) store
 
 ### Excel file format
 
-The first sheet is used. The first row must contain headers. Three columns are read (case-insensitive):
+The first sheet is used. The first row must contain headers. Four columns are read (case-insensitive):
 
 | Column header | Description |
 |---|---|
 | `symbol` | Yahoo Finance ticker symbol (e.g. `NESTE.HE`) |
 | `average` | Average purchase price per share |
-| `amount` | Number of shares held (optional) |
+| `amount` | Number of shares held |
+| `account` | Type of the investment account  |
 
 Additional columns are ignored.
 
@@ -86,28 +91,15 @@ Additional columns are ignored.
 
 2. **Obtain a refresh token** using the included helper script:
 
-   ```bash
-   AZ_CLIENT_ID=<your-client-id> AZ_CLIENT_SECRET=<your-client-secret> node scripts/get-token.mjs
-   ```
+   `AZ_CLIENT_ID=<your-client-id> AZ_CLIENT_SECRET=<your-client-secret> node scripts/get-token.mjs`
 
    On Windows PowerShell:
 
-   ```powershell
-   $env:AZ_CLIENT_ID="<your-client-id>"; $env:AZ_CLIENT_SECRET="<your-client-secret>"; node scripts/get-token.mjs
-   ```
+   `$env:AZ_CLIENT_ID="<your-client-id>"; $env:AZ_CLIENT_SECRET="<your-client-secret>"; node scripts/get-token.mjs`
 
    The script opens a browser for Microsoft login and prints the `ONEDRIVE_REFRESH_TOKEN` value when done.
 
-3. **Add all four variables** to `.env.local` and set `ONEDRIVE_FILE_PATH` to the path of your Excel file relative to your OneDrive root (e.g. `stocks/holdings.xlsx`).
-
-## Available scripts
-
-| Command | Description |
-|---|---|
-| `npm run dev` | Start the development server |
-| `npm run build` | Create a production build |
-| `npm start` | Serve the production build |
-| `npm run lint` | Run ESLint |
+3. **Add all five variables** to `.env.local`.
 
 ## Tech stack
 
@@ -116,5 +108,25 @@ Additional columns are ignored.
 - [Tailwind CSS 4](https://tailwindcss.com/)
 - [yahoo-finance2](https://github.com/gadicc/node-yahoo-finance2) — stock quote data
 - [Microsoft Graph API](https://learn.microsoft.com/en-us/graph/overview) — OneDrive file access
-- [@e965/xlsx](https://github.com/e965/xlsx) — Excel file parsing
 
+## Debugging
+
+The Excel data must be in an Excel table format which is not same as having data in a Excel sheet. Strange but true. Copy the data range and paste it as a table. Now it should in a table format which is accepted by the Graph API.
+
+If the file ID in `.env` is not working, fetch the folder content level by level and get the ID that way eventually.
+
+URL: `https://graph.microsoft.com/v1.0`
+
+PATH: `/me/drive/items/root/children?$select=id,name`
+
+Replace `root` with the ID of the target folder and fetch the items of that folder.
+
+You can verify the file ID with and get the table name executing next requests.
+
+`GET /me/drive/items/{file-id}?$select=id,name,webUrl`
+
+`GET /me/drive/items/{file-id}/workbook/tables?$select=id,name`
+
+### Graph Explorer
+
+Open [Graph Explorer](https://developer.microsoft.com/en-us/graph/graph-explorer) and you can run same queries as above.

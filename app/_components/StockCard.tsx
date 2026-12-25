@@ -1,5 +1,24 @@
 import type { HoldingRow, StockQuote } from "@/lib/types";
 
+function calculatePL(quote: StockQuote, holding: HoldingRow): string {
+  if (holding.amount === null) return "0.00";
+
+  const investedValue = holding.amount * holding.averagePrice;
+  const currentValue = holding.amount * quote.price;
+  return formatPrice((currentValue - investedValue), quote.currency);
+}
+
+function calculatePLPercent(quote: StockQuote, holding: HoldingRow): string {
+  if (holding.amount === null) return "0.00";
+
+  const investedValue = holding.amount * holding.averagePrice;
+  if (investedValue === 0) return "N/A";
+
+  const currentValue = holding.amount * quote.price;
+  const result = ((currentValue - investedValue) / investedValue) * 100;
+  return formatPercent(result);
+}
+
 function formatPrice(price: number, currency: string): string {
   return new Intl.NumberFormat("fi-FI", {
     style: "currency",
@@ -27,24 +46,29 @@ function formatMarketTime(isoString: string): string {
 }
 
 export default function StockCard({
-  quote,
-  holding,
+  quote, // Stock market data e.g. price, change etc.
+  holding, // Personal holding data e.g amount, average price etc.
 }: {
-  quote: StockQuote;
+  quote: StockQuote | null;
   holding?: HoldingRow | null;
 }) {
-  const isPositive = quote.change >= 0;
+  // stock price change
+  const isPositive = quote &&quote.change >= 0;
   const changeColor = isPositive ? "text-green-400" : "text-red-400";
+
+  // holding value change
+  const plIsPositive = quote && holding && quote.price >= holding.averagePrice;
+  const plChangeColor = plIsPositive ? "text-green-400" : "text-red-400";
 
   return (
     <div className="rounded-2xl bg-zinc-800 p-5 flex flex-col gap-4">
       {/* Header: ticker + name */}
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-lg font-semibold text-white tracking-wide">
-          {quote.symbol}
+          {quote && quote.symbol}
         </span>
         <span className="text-sm text-zinc-400 truncate text-right">
-          {quote.name}
+          {quote && quote.name}
         </span>
       </div>
 
@@ -55,13 +79,13 @@ export default function StockCard({
           <div>
             <span className="text-zinc-500 block">52W High</span>
             <span className="text-zinc-200 font-medium">
-              {formatPrice(quote.fiftyTwoWeekHigh, quote.currency)}
+              {quote && formatPrice(quote.fiftyTwoWeekHigh, quote.currency)}
             </span>
           </div>
           <div>
             <span className="text-zinc-500 block">52W Low</span>
             <span className="text-zinc-200 font-medium">
-              {formatPrice(quote.fiftyTwoWeekLow, quote.currency)}
+              {quote && formatPrice(quote.fiftyTwoWeekLow, quote.currency)}
             </span>
           </div>
         </div>
@@ -69,10 +93,10 @@ export default function StockCard({
         {/* Centre: current price + change */}
         <div className="flex flex-col items-center justify-center gap-1 px-3 border-x border-zinc-700">
           <span className="text-2xl font-bold text-white whitespace-nowrap">
-            {formatPrice(quote.price, quote.currency)}
+            {quote && formatPrice(quote.price, quote.currency)}
           </span>
           <span className={`text-sm font-medium ${changeColor}`}>
-            {formatPercent(quote.changePercent)}
+            {quote && formatPercent(quote.changePercent)}
           </span>
         </div>
 
@@ -81,13 +105,13 @@ export default function StockCard({
           <div>
             <span className="text-zinc-500 block">High</span>
             <span className="text-zinc-200 font-medium">
-              {formatPrice(quote.dayHigh, quote.currency)}
+              {quote && formatPrice(quote.dayHigh, quote.currency)}
             </span>
           </div>
           <div>
             <span className="text-zinc-500 block">Low</span>
             <span className="text-zinc-200 font-medium">
-              {formatPrice(quote.dayLow, quote.currency)}
+              {quote && formatPrice(quote.dayLow, quote.currency)}
             </span>
           </div>
         </div>
@@ -95,8 +119,8 @@ export default function StockCard({
 
       {/* Footer: market time + status */}
       <div className="flex justify-between items-center text-xs text-zinc-500">
-        <span>{formatMarketTime(quote.marketTime)}</span>
-        <span>{quote.marketState}</span>
+        <span>{quote && formatMarketTime(quote.marketTime)}</span>
+        <span>{quote && quote.marketState}</span>
       </div>
 
       {/* Holdings section */}
@@ -105,7 +129,7 @@ export default function StockCard({
           <div className="flex justify-between text-xs">
             <span className="text-zinc-500">Avg price</span>
             <span className="text-zinc-200 font-medium">
-              {formatPrice(holding.averagePrice, quote.currency)}
+              {quote && formatPrice(holding.averagePrice, quote.currency)}
             </span>
           </div>
           {holding.amount !== null && (
@@ -117,22 +141,16 @@ export default function StockCard({
               <div className="flex justify-between text-xs">
                 <span className="text-zinc-500">Total value</span>
                 <span className="text-zinc-200 font-medium">
-                  {formatPrice(holding.amount * quote.price, quote.currency)}
+                  {quote && formatPrice(holding.amount * quote.price, quote.currency)}
                 </span>
               </div>
               <div className="flex justify-between text-xs">
                 <span className="text-zinc-500">P&amp;L</span>
-                <span
-                  className={`font-medium ${
-                    quote.price >= holding.averagePrice
-                      ? "text-green-400"
-                      : "text-red-400"
-                  }`}
-                >
-                  {formatPrice(
-                    (quote.price - holding.averagePrice) * holding.amount,
-                    quote.currency
-                  )}
+                <span className={`font-medium ${plChangeColor}`}>
+                  {quote && calculatePLPercent(quote, holding)}
+                </span>
+                <span className={`font-medium ${plChangeColor}`}>
+                  {quote && calculatePL(quote, holding)}
                 </span>
               </div>
             </>

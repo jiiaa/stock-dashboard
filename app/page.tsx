@@ -17,7 +17,7 @@ export default async function Home() {
         <h1 className="text-2xl font-bold text-white">Stock Dashboard</h1>
         <RefreshButton />
       </div>
-      <DashboardGrid quotes={quotes} holdings={holdings} />
+      <DashboardGrid quotes={quotes} holdings={holdings} symbols={SYMBOLS} />
     </main>
   );
 }
