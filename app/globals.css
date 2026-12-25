@@ -1,6 +1,4 @@
-@import "tailwindcss" source(none);
-
-@source "../app";
+@import "tailwindcss";
 
 :root {
   --background: #ffffff;
