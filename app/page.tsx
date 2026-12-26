@@ -1,3 +1,7 @@
+import { authOptions } from "@/lib/auth";
+import { getServerSession } from "next-auth";
+import { redirect } from "next/navigation";
+
 import { getHoldings } from "@/lib/onedrive";
 import { getQuotes } from "@/lib/yahoo";
 import { SYMBOLS } from "@/lib/config";
@@ -5,6 +9,12 @@ import DashboardGrid from "./_components/DashboardGrid";
 // import RefreshButton from "./_components/RefreshButton";
 
 export default async function Home() {
+  const session = await getServerSession(authOptions);
+
+  if (!session) {
+    redirect("/api/auth/signin?callbackUrl=/");
+  }
+
   const holdings = await getHoldings();
   const symbols = holdings.map((h) => h.symbol);
   const uniqueSymbols = Array.from (new Set([...SYMBOLS, ...symbols]));
