@@ -3,8 +3,9 @@ import type { NextConfig } from "next";
 const repoName = process.env.GITHUB_REPOSITORY?.split("/")[1];
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cache Components and Partial Prefetching aren't supported with static export.
+  // cacheComponents: true,
+  // partialPrefetching: true,
   ...(repoName
     ? {
       output: "export",

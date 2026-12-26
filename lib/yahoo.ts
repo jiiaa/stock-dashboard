@@ -1,4 +1,5 @@
-import { cacheTag, cacheLife } from "next/cache";
+// Cache Components aren't supported with static export.
+// import { cacheTag, cacheLife } from "next/cache";
 import YahooFinance from "yahoo-finance2";
 import type { StockQuote } from "./types";
 
@@ -24,9 +25,9 @@ interface YFQuote {
 }
 
 export async function getQuotes(symbols: string[]): Promise<StockQuote[]> {
-  "use cache";
-  cacheTag("quotes");
-  cacheLife({ revalidate: 300 });
+  // "use cache";
+  // cacheTag("quotes");
+  // cacheLife({ revalidate: 300 });
   const results = await Promise.allSettled(
     symbols.map((symbol) => yahooFinance.quote(symbol) as unknown as Promise<YFQuote>)
   );
