@@ -2,7 +2,7 @@
 
 A personal stock-tracking dashboard built with **Next.js**, **React**, and **Tailwind CSS**. It fetches live quotes from Yahoo Finance and optionally overlays your personal holdings from an Excel file stored in OneDrive.
 
-![Gitfolio Preview](https://img.shields.io/badge/Next.js-16.0.10-black?style=flat-square&logo=next.js) ![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38B2AC?style=flat-square&logo=tailwind-css) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript)
+![Gitfolio Preview](https://img.shields.io/badge/Next.js-16.5.3-black?style=flat-square&logo=next.js) ![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38B2AC?style=flat-square&logo=tailwind-css) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript)
 
 ## Features
 
@@ -24,7 +24,7 @@ A personal stock-tracking dashboard built with **Next.js**, **React**, and **Tai
 
 ### Environment variables
 
-Create a `.env.local` file in the project root.
+Create a `.env` file in the project root.
 
 | Variable | Required | Description |
 |---|---|---|
@@ -37,7 +37,7 @@ Create a `.env.local` file in the project root.
 ### Refresh token
 
 First, login to your hotmail/outlook/live account. This defines what account the token is connected to.
-Second, login to Azure Portal and get 
+Second, login to Azure Portal and get CLIENT_ID and CLIENT_SECRET from the App Registration.
 
 Run command `node scripts/get-token.mjs` in the root folder.
 
@@ -101,7 +101,7 @@ Additional columns are ignored.
 
    The script opens a browser for Microsoft login and prints the `ONEDRIVE_REFRESH_TOKEN` value when done.
 
-3. **Add all five variables** to `.env.local`.
+3. **Add all five variables** to `.env`.
 
 ## Tech stack
 
