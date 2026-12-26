@@ -1,3 +1,5 @@
+/*
+// This is another way to fetch the holdings from OneDrive using MS Graph API.
 import { unstable_cache } from "next/cache";
 import * as XLSX from "@e965/xlsx";
 import { graphDownloadFile } from "./graph";
@@ -38,3 +40,4 @@ export const getHoldings = unstable_cache(fetchHoldings, ["holdings"], {
   revalidate: 5,
   tags: ["holdings"],
 });
+*/
