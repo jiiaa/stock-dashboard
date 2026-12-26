@@ -2,6 +2,8 @@
 
 A personal stock-tracking dashboard built with **Next.js**, **React**, and **Tailwind CSS**. It fetches live quotes from Yahoo Finance and optionally overlays your personal holdings from an Excel file stored in OneDrive.
 
+![Gitfolio Preview](https://img.shields.io/badge/Next.js-16.0.10-black?style=flat-square&logo=next.js) ![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38B2AC?style=flat-square&logo=tailwind-css) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript)
+
 ## Features
 
 - **Live stock quotes** — current price, daily change (%), intraday high/low, 52-week high/low, market state, and last update time
