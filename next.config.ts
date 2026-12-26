@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const repoName = process.env.REPOSITORY_NAME;
+const repoName = process.env.GITHUB_REPOSITORY?.split("/")[1];
 console.log("repoName", repoName);
 
 const nextConfig: NextConfig = {
@@ -11,7 +11,6 @@ const nextConfig: NextConfig = {
     ? {
       output: "export",
       basePath: `/${repoName}`,
-      assetPrefix: `/${repoName}/`,
       images: { unoptimized: true },
     }
     : {}
