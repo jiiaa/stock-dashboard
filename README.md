@@ -15,7 +15,7 @@ A personal stock-tracking dashboard built with **Next.js**, **React**, and **Tai
 
 ### Prerequisites
 
-- Node.js 18 or later
+- Node.js 20 or later
 - npm
 
 ### Installation
